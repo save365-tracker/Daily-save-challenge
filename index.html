@@ -94,6 +94,7 @@ footer{text-align:center;color:#8e819f;font-size:12px;padding:25px 5px}
 <div id="todayStatus" class="notice">Select one number below to record today's savings.</div>
 <div class="grid" id="numberGrid"></div>
 <div id="trackerMessage"></div>
+<div id="bankList" style="margin-top:12px"></div>
 </div>
 
 <div class="card">
@@ -179,6 +180,7 @@ async function loadData(){
   entries=e.data||[];
   accounts=a.data||[];
   renderDashboard();
+  renderBankList();
   trackerMessage("");
 }
 
@@ -265,7 +267,74 @@ $("addBank").onclick=async()=>{
   await loadData();
   trackerMessage("Bank account label added.");
 };
+function renderBankList(){
+  const bankList = $("bankList");
+  bankList.innerHTML = "";
 
+  accounts.forEach(account => {
+    const item = document.createElement("div");
+    item.className = "entry";
+
+    const name = document.createElement("span");
+    name.textContent = account.label;
+
+    const actions = document.createElement("span");
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.className = "secondary";
+    edit.style.padding = "7px";
+    edit.style.marginRight = "5px";
+
+    edit.onclick = async () => {
+      const newName = prompt("Enter corrected account name:", account.label);
+      if (newName === null) return;
+      if (!newName.trim()) {
+        trackerMessage("Account name cannot be empty.");
+        return;
+      }
+
+      const { error } = await db.from("bank_accounts")
+        .update({ label: newName.trim() })
+        .eq("id", account.id)
+        .eq("user_id", currentUser.id);
+
+      if (error) {
+        trackerMessage("Could not edit: " + error.message);
+        return;
+      }
+
+      await loadData();
+      trackerMessage("Account name updated successfully.");
+    };
+
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.className = "secondary";
+    del.style.padding = "7px";
+
+    del.onclick = async () => {
+      if (!confirm("Delete this bank account label?")) return;
+
+      const { error } = await db.from("bank_accounts")
+        .delete()
+        .eq("id", account.id)
+        .eq("user_id", currentUser.id);
+
+      if (error) {
+        trackerMessage("This account is linked to savings entries. Edit its name instead.");
+        return;
+      }
+
+      await loadData();
+      trackerMessage("Account deleted successfully.");
+    };
+
+    actions.append(edit, del);
+    item.append(name, actions);
+    bankList.appendChild(item);
+  });
+}
 const {data:{session}}=await db.auth.getSession();
 if(session){currentUser=session.user;await showDashboard();}
 </script>
