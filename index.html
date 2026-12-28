@@ -1,32 +1,44 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#160d2b">
-<title>Daily Save Challenge</title>
+<title>SAVE365 | Your Savings Journey</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10091f;color:#fff;font-family:Arial,sans-serif}
-.wrap{max-width:480px;margin:auto;padding:24px 18px}
+.wrap{max-width:520px;margin:auto;padding:20px 16px}
 nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
-.logo{color:#f3c96b;font-size:19px;font-weight:bold}
-.tag{color:#c5b5e5;font-size:12px}
-.hero{padding:55px 5px 35px;text-align:center}
+.logo{color:#f3c96b;font-size:22px;font-weight:bold}
+.tag{font-size:11px;color:#c5b5e5}
+.hero{text-align:center;padding:35px 5px 25px}
 .pill{display:inline-block;border:1px solid #7955a8;color:#e5c77d;padding:8px 14px;border-radius:30px;font-size:12px}
-h1{font-size:39px;line-height:1.12;margin:22px 0 14px}
-h1 span{color:#f2c86c}
-p{color:#c5bdd4;line-height:1.7;font-size:15px}
-.btn{display:block;background:linear-gradient(110deg,#f1c76a,#dba83f);color:#20132d;text-decoration:none;text-align:center;padding:16px;border-radius:13px;font-weight:bold;margin-top:24px}
-.card{background:#211635;border:1px solid #49335f;border-radius:20px;padding:20px;margin:18px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:#2b1e40;border-radius:14px;padding:17px}
-.stat strong{display:block;color:#f3cb72;font-size:23px;margin-bottom:7px}
+h1{font-size:38px;line-height:1.12;margin:20px 0 12px}
+.gold{color:#f2c86c}
+p{color:#c5bdd4;line-height:1.6;font-size:14px}
+.card{background:#211635;border:1px solid #49335f;border-radius:18px;padding:19px;margin:15px 0}
+h2{font-size:20px;margin:4px 0 12px}
+input,select{width:100%;padding:14px;margin:7px 0;background:#160f25;border:1px solid #59416f;border-radius:10px;color:white;font-size:15px}
+button{border:0;border-radius:11px;padding:14px;background:linear-gradient(110deg,#f1c76a,#dba83f);color:#20132d;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn{width:100%;margin-top:10px}
+.secondary{background:#38264d;color:#fff;border:1px solid #674c80}
+.small{font-size:12px;color:#b8a9c9}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#2b1e40;border-radius:13px;padding:16px}
+.stat strong{display:block;color:#f3cb72;font-size:24px;margin-bottom:6px}
 .stat small{color:#c5bdd4}
-.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}
-.numbers span{background:#35264b;border-radius:9px;padding:12px 2px;text-align:center;color:#f3cb72;font-size:13px}
-h2{font-size:20px;margin:5px 0 12px}
+.progress{height:10px;background:#49365d;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:linear-gradient(90deg,#b88bdb,#f3cb72);width:0%}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:15px}
+.num{padding:11px 2px;background:#35264b;color:#f3cb72;border:1px solid #49365d;border-radius:8px;font-size:13px}
+.num.used{background:#554b5f;color:#aaa;border-color:#554b5f}
+.num.today{outline:2px solid #f3cb72}
+.notice{padding:12px;border-radius:10px;background:#302341;color:#e8d8f5;font-size:13px;line-height:1.5;margin:10px 0}
+#message{font-size:13px;line-height:1.5;margin-top:12px;color:#f3cb72}
+.entry{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #49365d;font-size:13px}
 footer{text-align:center;color:#8e819f;font-size:12px;padding:25px 5px}
 </style>
 </head>
@@ -37,36 +49,225 @@ footer{text-align:center;color:#8e819f;font-size:12px;padding:25px 5px}
 <div class="tag">YOUR SAVINGS JOURNEY</div>
 </nav>
 
-<section class="hero">
+<section id="welcome">
+<div class="hero">
 <div class="pill">365 DAYS • YOUR OWN PACE</div>
-<h1>Small Savings.<br><span>Big Dreams.</span></h1>
-<p>Choose any amount from ₹1 to ₹365 whenever you can. Build a saving habit, one day at a time.</p>
-<a class="btn" href="#start">START YOUR CHALLENGE →</a>
+<h1>Small Savings.<br><span class="gold">Big Dreams.</span></h1>
+<p>Choose any amount from ₹1 to ₹365 whenever you can. Start your personal 365-day challenge on any day of the year.</p>
+</div>
+<div class="card">
+<h2>Start your journey</h2>
+<p>Create an account or log in to access your personal savings tracker.</p>
+<input id="email" type="email" placeholder="Your email address" autocomplete="email">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password">
+<button class="btn" id="signup">CREATE ACCOUNT</button>
+<button class="btn secondary" id="login">LOGIN</button>
+<div id="message"></div>
+<p class="small">By continuing, you understand that SAVE365 only tracks your savings. Your money stays in your own bank account.</p>
+</div>
 </section>
 
+<section id="dashboard" class="hidden">
 <div class="card">
-<h2>Your 365-Day Challenge</h2>
-<p>Pick any available number. Save that amount in your own bank account and track your progress here.</p>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div><div class="small">WELCOME TO YOUR JOURNEY</div><h2 id="userEmail" class="gold"></h2></div>
+<button class="secondary" id="logout" style="padding:10px">Logout</button>
+</div>
+<p>Your challenge starts whenever you join. Save at your own pace.</p>
 <div class="stats">
-<div class="stat"><strong>₹66,795</strong><small>Total possible savings</small></div>
-<div class="stat"><strong>365</strong><small>Numbers to choose</small></div>
+<div class="stat"><strong id="totalSaved">₹0</strong><small>Total saved</small></div>
+<div class="stat"><strong id="numbersDone">0 / 365</strong><small>Numbers completed</small></div>
 </div>
-<div class="numbers">
-<span>₹1</span><span>₹25</span><span>₹50</span><span>₹100</span><span>₹150</span>
-<span>₹175</span><span>₹200</span><span>₹250</span><span>₹300</span><span>₹365</span>
-</div>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="progressText" class="small">Your savings journey begins here.</p>
 </div>
 
-<div class="card" id="start">
-<h2>Your journey starts here</h2>
-<p>Create your personal account to track your daily savings, selected numbers and progress.</p>
-<p><strong style="color:#f3cb72">Coming next:</strong> Secure login, personal tracker and payment unlock.</p>
+<div class="card">
+<h2>Today's savings</h2>
+<p>Choose any available number. You can select only one number per day.</p>
+<label class="small">Choose your bank account (optional)</label>
+<select id="bankSelect"><option value="">No account selected</option></select>
+<div style="display:flex;gap:7px">
+<input id="bankName" placeholder="Add account name e.g. Savings" style="margin:7px 0">
+<button id="addBank" class="secondary" style="white-space:nowrap;margin:7px 0">Add</button>
+</div>
+<div id="todayStatus" class="notice">Select one number below to record today's savings.</div>
+<div class="grid" id="numberGrid"></div>
+<div id="trackerMessage"></div>
 </div>
 
-<footer>
-Daily Save Challenge • Save at your own pace<br><br>
-We track your savings. Your money stays in your own bank account.
-</footer>
+<div class="card">
+<h2>Your saving history</h2>
+<div id="history"><p class="small">No savings recorded yet.</p></div>
 </div>
+<div class="notice">SAVE365 is a tracking tool only. You save money in your own bank account. We do not collect, hold or invest your savings.</div>
+</section>
+<footer>DAILY SAVE CHALLENGE • SAVE365</footer>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://bghpmeyeprdkseabvyjy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_knOuxIfCu7zrDU3b7GetyQ_KrG6oI_5";
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let entries = [];
+let accounts = [];
+
+function message(text){ $("message").textContent=text; }
+function trackerMessage(text){ $("trackerMessage").textContent=text; }
+
+function localDate(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+$("signup").onclick=async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!email||password.length<6){message("Enter a valid email and password of at least 6 characters.");return;}
+  message("Creating your account...");
+  const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{emailRedirectTo:location.origin}
+  });
+  if(error){message(error.message);return;}
+  if(data.session){message("Account created! Opening your dashboard...");}
+  else{message("Account created. Please check your email and verify it, then log in.");}
+};
+
+$("login").onclick=async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!email||!password){message("Enter your email and password.");return;}
+  message("Logging in...");
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error){message(error.message);return;}
+};
+
+$("logout").onclick=async()=>{await db.auth.signOut();};
+
+db.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  if(currentUser){showDashboard();}
+  else{
+    $("welcome").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+  }
+});
+
+async function showDashboard(){
+  $("welcome").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("userEmail").textContent=currentUser.email||"Your account";
+  await loadData();
+}
+
+async function loadData(){
+  trackerMessage("Loading your personal savings...");
+  const [e,a]=await Promise.all([
+    db.from("savings_entries").select("*").eq("user_id",currentUser.id).order("saved_on",{ascending:false}),
+    db.from("bank_accounts").select("*").eq("user_id",currentUser.id).order("created_at")
+  ]);
+  if(e.error||a.error){
+    trackerMessage("Could not load data: "+(e.error?.message||a.error?.message));
+    return;
+  }
+  entries=e.data||[];
+  accounts=a.data||[];
+  renderDashboard();
+  trackerMessage("");
+}
+
+function renderDashboard(){
+  const used=entries.map(x=>x.selected_number);
+  const total=used.reduce((sum,n)=>sum+n,0);
+  $("totalSaved").textContent="₹"+total.toLocaleString("en-IN");
+  $("numbersDone").textContent=used.length+" / 365";
+  const percent=(used.length/365)*100;
+  $("progressBar").style.width=percent+"%";
+  $("progressText").textContent=percent.toFixed(1)+"% of your 365 numbers completed.";
+
+  const select=$("bankSelect");
+  select.innerHTML='<option value="">No account selected</option>';
+  accounts.forEach(a=>{
+    const op=document.createElement("option");
+    op.value=a.id;op.textContent=a.label;select.appendChild(op);
+  });
+
+  const today=localDate();
+  const todayEntry=entries.find(x=>x.saved_on===today);
+  $("todayStatus").textContent=todayEntry
+    ? `Today's saving recorded: ₹${todayEntry.selected_number}. You can choose again tomorrow.`
+    : "Select one number below to record today's savings.";
+
+  const grid=$("numberGrid");
+  grid.innerHTML="";
+  for(let n=1;n<=365;n++){
+    const b=document.createElement("button");
+    b.className="num"+(used.includes(n)?" used":"");
+    b.textContent="₹"+n;
+    b.disabled=used.includes(n)||!!todayEntry;
+    b.onclick=()=>saveNumber(n);
+    grid.appendChild(b);
+  }
+
+  const history=$("history");
+  history.innerHTML="";
+  if(!entries.length){history.innerHTML='<p class="small">No savings recorded yet. Choose your first number!</p>';}
+  entries.forEach(e=>{
+    const account=accounts.find(a=>a.id===e.bank_account_id);
+    const div=document.createElement("div");
+    div.className="entry";
+    const left=document.createElement("span");
+    left.textContent=new Date(e.saved_on+"T00:00:00").toLocaleDateString("en-IN");
+    const right=document.createElement("strong");
+    right.className="gold";
+    right.textContent="₹"+e.selected_number+(account?" • "+account.label:"");
+    div.append(left,right);history.appendChild(div);
+  });
+}
+
+async function saveNumber(number){
+  if(!currentUser)return;
+  if(entries.some(e=>e.saved_on===localDate())){
+    trackerMessage("You have already saved a number today.");return;
+  }
+  if(!confirm("Record ₹"+number+" as today's savings? Save this amount in your own bank account first."))return;
+  trackerMessage("Saving your entry...");
+  const {error}=await db.from("savings_entries").insert({
+    user_id:currentUser.id,
+    selected_number:number,
+    saved_on:localDate(),
+    bank_account_id:$("bankSelect").value||null
+  });
+  if(error){
+    trackerMessage(error.code==="23505"
+      ?"This number or today's entry has already been used."
+      :"Could not save: "+error.message);
+    return;
+  }
+  await loadData();
+  trackerMessage("Your ₹"+number+" entry has been saved!");
+}
+
+$("addBank").onclick=async()=>{
+  const label=$("bankName").value.trim();
+  if(!label){trackerMessage("Enter an account label first.");return;}
+  const {error}=await db.from("bank_accounts").insert({
+    user_id:currentUser.id,label
+  });
+  if(error){trackerMessage("Could not add account: "+error.message);return;}
+  $("bankName").value="";
+  await loadData();
+  trackerMessage("Bank account label added.");
+};
+
+const {data:{session}}=await db.auth.getSession();
+if(session){currentUser=session.user;await showDashboard();}
+</script>
 </body>
 </html>
