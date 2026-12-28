@@ -74,6 +74,17 @@ footer{text-align:center;color:#8e819f;font-size:12px;padding:25px 5px}
 <button class="secondary" id="logout" style="padding:10px">Logout</button>
 </div>
 <p>Your challenge starts whenever you join. Save at your own pace.</p>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="challengeStart">--</strong>
+    <small>Challenge Start Date</small>
+  </div>
+  <div class="stat">
+    <strong id="challengeDay">Day 1 / 365</strong>
+    <small>Your Current Challenge Day</small>
+  </div>
+</div>
 <div class="stats">
 <div class="stat"><strong id="totalSaved">₹0</strong><small>Total saved</small></div>
 <div class="stat"><strong id="numbersDone">0 / 365</strong><small>Numbers completed</small></div>
@@ -164,6 +175,38 @@ async function showDashboard(){
   $("welcome").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("userEmail").textContent=currentUser.email||"Your account";
+
+  let startDate = currentUser.user_metadata?.challenge_start_date;
+
+  if(!startDate){
+    startDate = localDate();
+
+    const {data,error} = await db.auth.updateUser({
+      data:{
+        ...currentUser.user_metadata,
+        challenge_start_date:startDate
+      }
+    });
+
+    if(error){
+      trackerMessage("Could not save start date: "+error.message);
+      return;
+    }
+
+    currentUser = data.user;
+  }
+
+  $("challengeStart").textContent =
+    new Date(startDate+"T00:00:00").toLocaleDateString("en-IN");
+
+  const today = localDate();
+  const day = Math.floor(
+    (new Date(today+"T00:00:00")-new Date(startDate+"T00:00:00"))/86400000
+  )+1;
+
+  $("challengeDay").textContent =
+    day > 365 ? "Completed" : `Day ${Math.max(1,day)} / 365`;
+
   await loadData();
 }
 
