@@ -41,7 +41,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .entry{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #49365d;font-size:13px}
 footer{text-align:center;color:#8e819f;font-size:12px;padding:25px 5px}
 </style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#160d2b">
 </head>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .catch(error => console.log("Service Worker error:", error));
+  });
+}
+  </script>
 <body>
 <div class="wrap">
 <nav>
