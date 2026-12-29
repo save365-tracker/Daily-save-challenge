@@ -84,6 +84,7 @@ if ("serviceWorker" in navigator) {
     <h1 class="gold">₹19</h1>
     <p class="small">One-time payment • Secure Razorpay Checkout</p>
     <button class="btn" id="payNow">PAY ₹19 NOW</button>
+    <button class="btn secondary" id="paymentLogout">Switch Account / Logout</button>
     <div id="paymentMessage"></div>
   </div>
 </section>
@@ -281,7 +282,7 @@ $("login").onclick=async()=>{
 };
 
 $("logout").onclick=async()=>{await db.auth.signOut();};
-
+$("paymentLogout").onclick=async()=>{await db.auth.signOut();};
 db.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
   if(currentUser){showDashboard();}
