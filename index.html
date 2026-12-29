@@ -76,7 +76,17 @@ if ("serviceWorker" in navigator) {
 <p class="small">By continuing, you understand that SAVE365 only tracks your savings. Your money stays in your own bank account.</p>
 </div>
 </section>
-
+<section id="paymentScreen" class="hidden">
+  <div class="card" style="text-align:center;margin-top:40px">
+    <div class="logo">✦ SAVE365</div>
+    <h2 class="gold">Unlock Your Savings Journey</h2>
+    <p>Complete your one-time access payment to start your 365-day challenge.</p>
+    <h1 class="gold">₹9</h1>
+    <p class="small">One-time payment • Secure Razorpay Checkout</p>
+    <button class="btn" id="payNow">PAY ₹9 NOW</button>
+    <div id="paymentMessage"></div>
+  </div>
+</section>
 <section id="dashboard" class="hidden">
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
@@ -184,6 +194,7 @@ db.auth.onAuthStateChange((_event,session)=>{
 async function showDashboard(){
   $("welcome").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
   $("userEmail").textContent=currentUser.email||"Your account";
 
   let startDate = currentUser.user_metadata?.challenge_start_date;
