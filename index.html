@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#160d2b">
 <title>SAVE365 | Your Savings Journey</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10091f;color:#fff;font-family:Arial,sans-serif}
@@ -37,23 +39,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .num.used{background:#554b5f;color:#aaa;border-color:#554b5f}
 .num.today{outline:2px solid #f3cb72}
 .notice{padding:12px;border-radius:10px;background:#302341;color:#e8d8f5;font-size:13px;line-height:1.5;margin:10px 0}
-#message{font-size:13px;line-height:1.5;margin-top:12px;color:#f3cb72}
+#message,#resetMessage,#paymentMessage{font-size:13px;line-height:1.5;margin-top:12px;color:#f3cb72}
 .entry{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #49365d;font-size:13px}
 footer{text-align:center;color:#8e819f;font-size:12px;padding:25px 5px}
+footer a{color:#e8bd63}
 </style>
+
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#160d2b">
 </head>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js")
-      .catch(error => console.log("Service Worker error:", error));
-  });
-}
-  </script>
+
 <body>
+
 <div class="wrap">
+
 <nav>
 <div class="logo">✦ SAVE365</div>
 <div class="tag">YOUR SAVINGS JOURNEY</div>
@@ -65,52 +63,66 @@ if ("serviceWorker" in navigator) {
 <h1>Small Savings.<br><span class="gold">Big Dreams.</span></h1>
 <p>Choose any amount from ₹1 to ₹365 whenever you can. Start your personal 365-day challenge on any day of the year.</p>
 </div>
+
 <div class="card">
 <h2>Start your journey</h2>
 <p>Create an account or log in to access your personal savings tracker.</p>
+
 <input id="email" type="email" placeholder="Your email address" autocomplete="email">
 <input id="password" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password">
+
 <button class="btn" id="signup">CREATE ACCOUNT</button>
 <button class="btn secondary" id="login">LOGIN</button>
 <button class="btn secondary" id="forgotPassword">FORGOT PASSWORD?</button>
+
 <div id="message"></div>
+
 <p class="small">By continuing, you understand that SAVE365 only tracks your savings. Your money stays in your own bank account.</p>
 </div>
 </section>
+
 <section id="paymentScreen" class="hidden">
-  <div class="card" style="text-align:center;margin-top:40px">
-    <div class="logo">✦ SAVE365</div>
-    <h2 class="gold">Unlock Your Savings Journey</h2>
-    <p>Complete your one-time access payment to start your 365-day challenge.</p>
-    <h1 class="gold">₹19</h1>
-    <p class="small">One-time payment • Secure Razorpay Checkout</p>
-    <button class="btn" id="payNow">PAY ₹19 NOW</button>
-    <button class="btn secondary" id="paymentLogout">Switch Account / Logout</button>
-    <div id="paymentMessage"></div>
-  </div>
+<div class="card" style="text-align:center;margin-top:40px">
+<div class="logo">✦ SAVE365</div>
+<h2 class="gold">Unlock Your Savings Journey</h2>
+<p>Complete your one-time access payment to start your 365-day challenge.</p>
+<h1 class="gold">₹19</h1>
+<p class="small">One-time payment • Secure Razorpay Checkout</p>
+<button class="btn" id="payNow">PAY ₹19 NOW</button>
+<button class="btn secondary" id="paymentLogout">Switch Account / Logout</button>
+<div id="paymentMessage"></div>
+</div>
 </section>
+
 <section id="dashboard" class="hidden">
+
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<div><div class="small">WELCOME TO YOUR JOURNEY</div><h2 id="userEmail" class="gold"></h2></div>
+<div>
+<div class="small">WELCOME TO YOUR JOURNEY</div>
+<h2 id="userEmail" class="gold"></h2>
+</div>
 <button class="secondary" id="logout" style="padding:10px">Logout</button>
 </div>
+
 <p>Your challenge starts whenever you join. Save at your own pace.</p>
 
 <div class="stats">
-  <div class="stat">
-    <strong id="challengeStart">--</strong>
-    <small>Challenge Start Date</small>
-  </div>
-  <div class="stat">
-    <strong id="challengeDay">Day 1 / 365</strong>
-    <small>Your Current Challenge Day</small>
-  </div>
+<div class="stat">
+<strong id="challengeStart">--</strong>
+<small>Challenge Start Date</small>
 </div>
+<div class="stat">
+<strong id="challengeDay">Day 1 / 365</strong>
+<small>Your Current Challenge Day</small>
+</div>
+</div>
+
 <div class="stats">
 <div class="stat"><strong id="totalSaved">₹0</strong><small>Total saved</small></div>
 <div class="stat"><strong id="numbersDone">0 / 365</strong><small>Numbers completed</small></div>
 </div>
+
 <div class="progress"><div id="progressBar"></div></div>
 <p id="progressText" class="small">Your savings journey begins here.</p>
 </div>
@@ -118,12 +130,15 @@ if ("serviceWorker" in navigator) {
 <div class="card">
 <h2>Today's savings</h2>
 <p>Choose any available number. You can select only one number per day.</p>
+
 <label class="small">Choose your bank account (optional)</label>
 <select id="bankSelect"><option value="">No account selected</option></select>
+
 <div style="display:flex;gap:7px">
 <input id="bankName" placeholder="Add account name e.g. Savings" style="margin:7px 0">
 <button id="addBank" class="secondary" style="white-space:nowrap;margin:7px 0">Add</button>
 </div>
+
 <div id="todayStatus" class="notice">Select one number below to record today's savings.</div>
 <div class="grid" id="numberGrid"></div>
 <div id="trackerMessage"></div>
@@ -134,10 +149,50 @@ if ("serviceWorker" in navigator) {
 <h2>Your saving history</h2>
 <div id="history"><p class="small">No savings recorded yet.</p></div>
 </div>
+
 <div class="notice">SAVE365 is a tracking tool only. You save money in your own bank account. We do not collect, hold or invest your savings.</div>
+
 </section>
-<footer>DAILY SAVE CHALLENGE • SAVE365</footer>
+
+<section id="resetPasswordScreen" class="hidden">
+<div class="card" style="text-align:center;margin-top:40px">
+<div class="logo">✦ SAVE365</div>
+<h2 class="gold">Create New Password</h2>
+<p>Enter your new password below.</p>
+
+<input id="newPassword" type="password" placeholder="New password (minimum 6 characters)" autocomplete="new-password">
+<input id="confirmPassword" type="password" placeholder="Confirm new password" autocomplete="new-password">
+
+<button class="btn" id="updatePassword">UPDATE PASSWORD</button>
+<div id="resetMessage"></div>
 </div>
+</section>
+
+<footer style="background:#160d2b;color:#fff;padding:25px 12px;text-align:center;margin-top:35px;border-top:1px solid #e8bd63;">
+<h3 style="color:#e8bd63;">SAVE365</h3>
+<p style="line-height:2;">
+<a href="/about.html">About Us</a> |
+<a href="/contact.html">Contact Us</a> |
+<a href="/pricing.html">Pricing</a>
+</p>
+<p style="line-height:2;">
+<a href="/privacy.html">Privacy Policy</a> |
+<a href="/terms.html">Terms & Conditions</a>
+</p>
+<p><a href="/refund.html">Refund & Cancellation Policy</a></p>
+<p>© 2026 SAVE365. All rights reserved.</p>
+</footer>
+
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+window.addEventListener("load", () => {
+navigator.serviceWorker.register("/service-worker.js")
+.catch(error => console.log("Service Worker error:", error));
+});
+}
+</script>
 
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -147,579 +202,539 @@ const SUPABASE_KEY = "sb_publishable_knOuxIfCu7zrDU3b7GetyQ_KrG6oI_5";
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
+
 let currentUser = null;
 let entries = [];
 let accounts = [];
 
-function message(text){ $("message").textContent=text; }
-function trackerMessage(text){ $("trackerMessage").textContent=text; }
- 
-async function loadRazorpay(){
-  if(window.Razorpay) return true;
+function message(text){
+$("message").textContent=text;
+}
 
-  return new Promise((resolve)=>{
-    const script=document.createElement("script");
-    script.src="https://checkout.razorpay.com/v1/checkout.js";
-    script.onload=()=>resolve(true);
-    script.onerror=()=>resolve(false);
-    document.head.appendChild(script);
-  });
+function trackerMessage(text){
+$("trackerMessage").textContent=text;
+}
+
+async function loadRazorpay(){
+if(window.Razorpay) return true;
+
+return new Promise((resolve)=>{
+const script=document.createElement("script");
+script.src="https://checkout.razorpay.com/v1/checkout.js";
+script.onload=()=>resolve(true);
+script.onerror=()=>resolve(false);
+document.head.appendChild(script);
+});
 }
 
 $("payNow").onclick=async()=>{
-  const button=$("payNow");
-  const paymentMessage=$("paymentMessage");
+const button=$("payNow");
+const paymentMessage=$("paymentMessage");
 
-  button.disabled=true;
-  button.textContent="PLEASE WAIT...";
-  paymentMessage.textContent="Creating secure payment...";
+button.disabled=true;
+button.textContent="PLEASE WAIT...";
+paymentMessage.textContent="Creating secure payment...";
 
-  try{
-    const loaded=await loadRazorpay();
-    if(!loaded) throw new Error("Could not load Razorpay Checkout.");
+try{
+const loaded=await loadRazorpay();
+if(!loaded) throw new Error("Could not load Razorpay Checkout.");
 
-    const {data:order,error:orderError}=await db.functions.invoke(
-      "create-payment-order",
-      {body:{}}
-    );
+const {data:order,error:orderError}=await db.functions.invoke(
+"create-payment-order",
+{body:{}}
+);
 
-    if(orderError) throw orderError;
-    if(!order || !order.order_id) {
-      throw new Error(order?.error||"Could not create payment order.");
-    }
+if(orderError) throw orderError;
 
-    const options={
-      key:order.key_id,
-      amount:order.amount,
-      currency:order.currency,
-      name:"SAVE365",
-      description:"One-time 365-day challenge access",
-      order_id:order.order_id,
-      prefill:{
-        email:currentUser?.email||""
-      },
-      theme:{
-        color:"#e8bd63"
-      },
-      handler:async function(response){
-        paymentMessage.textContent="Verifying your payment...";
+if(!order || !order.order_id){
+throw new Error(order?.error||"Could not create payment order.");
+}
 
-        const {data:verified,error:verifyError}=await db.functions.invoke(
-          "verify-payment",
-          {
-            body:{
-              razorpay_order_id:response.razorpay_order_id,
-              razorpay_payment_id:response.razorpay_payment_id,
-              razorpay_signature:response.razorpay_signature
-            }
-          }
-        );
+const options={
+key:order.key_id,
+amount:order.amount,
+currency:order.currency,
+name:"SAVE365",
+description:"One-time 365-day challenge access",
+order_id:order.order_id,
+prefill:{
+email:currentUser?.email||""
+},
+theme:{
+color:"#e8bd63"
+},
+handler:async function(response){
+paymentMessage.textContent="Verifying your payment...";
 
-        if(verifyError || !verified?.success){
-          paymentMessage.textContent=
-            verifyError?.message||verified?.error||"Payment verification failed. Please contact support.";
-          button.disabled=false;
-          button.textContent="PAY ₹9 NOW";
-          return;
-        }
+const {data:verified,error:verifyError}=await db.functions.invoke(
+"verify-payment",
+{
+body:{
+razorpay_order_id:response.razorpay_order_id,
+razorpay_payment_id:response.razorpay_payment_id,
+razorpay_signature:response.razorpay_signature
+}
+}
+);
 
-        paymentMessage.textContent="Payment successful! Opening your challenge...";
-        await showDashboard();
-      },
-      modal:{
-        ondismiss:function(){
-          paymentMessage.textContent="Payment cancelled. You can try again.";
-          button.disabled=false;
-          button.textContent="PAY ₹9 NOW";
-        }
-      }
-    };
+if(verifyError || !verified?.success){
+paymentMessage.textContent=
+verifyError?.message||verified?.error||"Payment verification failed. Please contact support.";
+button.disabled=false;
+button.textContent="PAY ₹19 NOW";
+return;
+}
 
-    const checkout=new window.Razorpay(options);
-
-    checkout.on("payment.failed",function(response){
-      paymentMessage.textContent=
-        response.error?.description||"Payment failed. Please try again.";
-      button.disabled=false;
-      button.textContent="PAY ₹9 NOW";
-    });
-
-    checkout.open();
-
-  }catch(error){
-    paymentMessage.textContent=error.message||"Something went wrong.";
-    button.disabled=false;
-    button.textContent="PAY ₹9 NOW";
-  }
+paymentMessage.textContent="Payment successful! Opening your challenge...";
+await showDashboard();
+},
+modal:{
+ondismiss:function(){
+paymentMessage.textContent="Payment cancelled. You can try again.";
+button.disabled=false;
+button.textContent="PAY ₹19 NOW";
+}
+}
 };
-  
+
+const checkout=new window.Razorpay(options);
+
+checkout.on("payment.failed",function(response){
+paymentMessage.textContent=
+response.error?.description||"Payment failed. Please try again.";
+button.disabled=false;
+button.textContent="PAY ₹19 NOW";
+});
+
+checkout.open();
+
+}catch(error){
+paymentMessage.textContent=error.message||"Something went wrong.";
+button.disabled=false;
+button.textContent="PAY ₹19 NOW";
+}
+};
 
 function localDate(){
-  const d=new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const d=new Date();
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
 $("signup").onclick=async()=>{
-  const email=$("email").value.trim();
-  const password=$("password").value;
-  if(!email||password.length<6){message("Enter a valid email and password of at least 6 characters.");return;}
-  message("Creating your account...");
-  const {data,error}=await db.auth.signUp({
-    email,password,
-    options:{emailRedirectTo:location.origin}
-  });
-  if(error){message(error.message);return;}
-  if(data.session){message("Account created! Opening your dashboard...");}
-  else{message("Account created. Please check your email and verify it, then log in.");}
-};
-$("forgotPassword").onclick=async()=>{
-  const email=$("email").value.trim();
+const email=$("email").value.trim();
+const password=$("password").value;
 
-  if(!email){
-    message("Please enter your email address first.");
-    return;
-  }
-
-  message("Sending reset link...");
-
-  const {error}=await db.auth.resetPasswordForEmail(email,{
-    redirectTo:location.origin
-  });
-
-  if(error){
-    message(error.message);
-    return;
-  }
-
-  message("Reset link sent! Check your email.");
-};
-  $("updatePassword").onclick=async()=>{
-  const password=$("newPassword").value;
-  const confirm=$("confirmPassword").value;
-
-  if(password.length<6){
-    $("resetMessage").textContent="Password must be at least 6 characters.";
-    return;
-  }
-
-  if(password!==confirm){
-    $("resetMessage").textContent="Passwords do not match.";
-    return;
-  }
-
-  const {error}=await db.auth.updateUser({password});
-
-  if(error){
-    $("resetMessage").textContent=error.message;
-    return;
-  }
-
-  $("resetMessage").textContent="Password updated successfully! Please login.";
-};
-$("login").onclick=async()=>{
-  const email=$("email").value.trim();
-  const password=$("password").value;
-  if(!email||!password){message("Enter your email and password.");return;}
-  message("Logging in...");
-  const {error}=await db.auth.signInWithPassword({email,password});
-  if(error){message(error.message);return;}
-};
-
-$("logout").onclick=async()=>{await db.auth.signOut();};
-$("paymentLogout").onclick=async()=>{await db.auth.signOut();};
-db.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user||null;
-  if(currentUser){showDashboard();}
-  else{
-    $("welcome").classList.remove("hidden");
-    $("dashboard").classList.add("hidden");
-  }
-});
-
-
-async function showDashboard(){
-  if(!currentUser) return;
-
-  $("welcome").classList.add("hidden");
-  $("dashboard").classList.add("hidden");
-  $("userEmail").textContent=currentUser.email||"Your account";
-
-  // Check whether this user is an admin
-  const {data:admin,error:adminError}=await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id",currentUser.id)
-    .maybeSingle();
-
-  if(adminError){
-    trackerMessage("Could not check account access: "+adminError.message);
-    return;
-  }
-
-  // Normal users must have a successful ₹9 payment
-  if(!admin){
-    const {data:payment,error:paymentError}=await db
-      .from("payment_records")
-      .select("id")
-      .eq("user_id",currentUser.id)
-      .eq("status","paid")
-      .limit(1)
-      .maybeSingle();
-
-    if(paymentError){
-      trackerMessage("Could not check payment: "+paymentError.message);
-      return;
-    }
-
-    if(!payment){
-      $("paymentScreen").classList.remove("hidden");
-      return;
-    }
-  }
-
-  // Admin or paid user can access dashboard
-  $("paymentScreen").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-
-  let startDate=currentUser.user_metadata?.challenge_start_date;
-
-  if(!startDate){
-    startDate=localDate();
-
-    const {data,error}=await db.auth.updateUser({
-      data:{
-        ...currentUser.user_metadata,
-        challenge_start_date:startDate
-      }
-    });
-
-    if(error){
-      trackerMessage("Could not save start date: "+error.message);
-      return;
-    }
-
-    currentUser=data.user;
-  }
-
-  $("challengeStart").textContent=
-    new Date(startDate+"T00:00:00").toLocaleDateString("en-IN");
-
-  const today=localDate();
-  const day=Math.floor(
-    (new Date(today+"T00:00:00")-new Date(startDate+"T00:00:00"))/86400000
-  )+1;
-
-  $("challengeDay").textContent=
-    day>365 ? "Completed" : `Day ${Math.max(1,day)} / 365`;
-
-  await loadData();
-  await checkSave365Admin();
+if(!email||password.length<6){
+message("Enter a valid email and password of at least 6 characters.");
+return;
 }
 
+message("Creating your account...");
+
+const {data,error}=await db.auth.signUp({
+email,
+password,
+options:{emailRedirectTo:location.origin}
+});
+
+if(error){
+message(error.message);
+return;
+}
+
+if(data.session){
+message("Account created! Opening your dashboard...");
+}else{
+message("Account created. Please check your email and verify it, then log in.");
+}
+};
+
+$("forgotPassword").onclick=async()=>{
+const email=$("email").value.trim();
+
+if(!email){
+message("Please enter your email address first.");
+return;
+}
+
+message("Sending reset link...");
+
+const {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:location.origin
+});
+
+if(error){
+message(error.message);
+return;
+}
+
+message("Reset link sent! Check your email.");
+};
+
+$("updatePassword").onclick=async()=>{
+const password=$("newPassword").value;
+const confirm=$("confirmPassword").value;
+
+if(password.length<6){
+$("resetMessage").textContent="Password must be at least 6 characters.";
+return;
+}
+
+if(password!==confirm){
+$("resetMessage").textContent="Passwords do not match.";
+return;
+}
+
+$("updatePassword").disabled=true;
+$("resetMessage").textContent="Updating password...";
+
+const {error}=await db.auth.updateUser({password});
+
+if(error){
+$("resetMessage").textContent=error.message;
+$("updatePassword").disabled=false;
+return;
+}
+
+$("resetMessage").textContent="Password updated successfully! Please login.";
+
+$("newPassword").value="";
+$("confirmPassword").value="";
+
+await db.auth.signOut();
+$("updatePassword").disabled=false;
+};
+
+$("login").onclick=async()=>{
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(!email||!password){
+message("Enter your email and password.");
+return;
+}
+
+message("Logging in...");
+
+const {error}=await db.auth.signInWithPassword({email,password});
+
+if(error){
+message(error.message);
+return;
+}
+};
+
+$("logout").onclick=async()=>{
+await db.auth.signOut();
+};
+
+$("paymentLogout").onclick=async()=>{
+await db.auth.signOut();
+};
+
+db.auth.onAuthStateChange((event,session)=>{
+currentUser=session?.user||null;
+
+if(event==="PASSWORD_RECOVERY"){
+$("welcome").classList.add("hidden");
+$("paymentScreen").classList.add("hidden");
+$("dashboard").classList.add("hidden");
+$("resetPasswordScreen").classList.remove("hidden");
+return;
+}
+
+if(currentUser){
+$("resetPasswordScreen").classList.add("hidden");
+showDashboard();
+}else{
+$("resetPasswordScreen").classList.add("hidden");
+$("paymentScreen").classList.add("hidden");
+$("welcome").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
+}
+});
+
+async function showDashboard(){
+if(!currentUser) return;
+
+$("welcome").classList.add("hidden");
+$("paymentScreen").classList.add("hidden");
+$("dashboard").classList.add("hidden");
+$("resetPasswordScreen").classList.add("hidden");
+
+$("userEmail").textContent=currentUser.email||"Your account";
+
+const {data:admin,error:adminError}=await db
+.from("admin_users")
+.select("user_id")
+.eq("user_id",currentUser.id)
+.maybeSingle();
+
+if(adminError){
+trackerMessage("Could not check account access: "+adminError.message);
+return;
+}
+
+if(!admin){
+const {data:payment,error:paymentError}=await db
+.from("payment_records")
+.select("id")
+.eq("user_id",currentUser.id)
+.eq("status","paid")
+.limit(1)
+.maybeSingle();
+
+if(paymentError){
+trackerMessage("Could not check payment: "+paymentError.message);
+return;
+}
+
+if(!payment){
+$("paymentScreen").classList.remove("hidden");
+return;
+}
+}
+
+$("paymentScreen").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+
+let startDate=currentUser.user_metadata?.challenge_start_date;
+
+if(!startDate){
+startDate=localDate();
+
+const {data,error}=await db.auth.updateUser({
+data:{
+...currentUser.user_metadata,
+challenge_start_date:startDate
+}
+});
+
+if(error){
+trackerMessage("Could not save start date: "+error.message);
+return;
+}
+
+currentUser=data.user;
+}
+
+$("challengeStart").textContent=
+new Date(startDate+"T00:00:00").toLocaleDateString("en-IN");
+
+const today=localDate();
+
+const day=Math.floor(
+(new Date(today+"T00:00:00")-new Date(startDate+"T00:00:00"))/86400000
+)+1;
+
+$("challengeDay").textContent=
+day>365 ? "Completed" : `Day ${Math.max(1,day)} / 365`;
+
+await loadData();
+await checkSave365Admin();
+}
 
 async function loadData(){
-  trackerMessage("Loading your personal savings...");
-  const [e,a]=await Promise.all([
-    db.from("savings_entries").select("*").eq("user_id",currentUser.id).order("saved_on",{ascending:false}),
-    db.from("bank_accounts").select("*").eq("user_id",currentUser.id).order("created_at")
-  ]);
-  if(e.error||a.error){
-    trackerMessage("Could not load data: "+(e.error?.message||a.error?.message));
-    return;
-  }
-  entries=e.data||[];
-  accounts=a.data||[];
-  renderDashboard();
-  renderBankList();
-  trackerMessage("");
+trackerMessage("Loading your personal savings...");
+
+const [e,a]=await Promise.all([
+db.from("savings_entries").select("*").eq("user_id",currentUser.id).order("saved_on",{ascending:false}),
+db.from("bank_accounts").select("*").eq("user_id",currentUser.id).order("created_at")
+]);
+
+if(e.error||a.error){
+trackerMessage("Could not load data: "+(e.error?.message||a.error?.message));
+return;
+}
+
+entries=e.data||[];
+accounts=a.data||[];
+
+renderDashboard();
+renderBankList();
+trackerMessage("");
 }
 
 function renderDashboard(){
-  const used=entries.map(x=>x.selected_number);
-  const total=used.reduce((sum,n)=>sum+n,0);
-  $("totalSaved").textContent="₹"+total.toLocaleString("en-IN");
-  $("numbersDone").textContent=used.length+" / 365";
-  const percent=(used.length/365)*100;
-  $("progressBar").style.width=percent+"%";
-  $("progressText").textContent=percent.toFixed(1)+"% of your 365 numbers completed.";
+const used=entries.map(x=>x.selected_number);
+const total=used.reduce((sum,n)=>sum+n,0);
 
-  const select=$("bankSelect");
-  select.innerHTML='<option value="">No account selected</option>';
-  accounts.forEach(a=>{
-    const op=document.createElement("option");
-    op.value=a.id;op.textContent=a.label;select.appendChild(op);
-  });
+$("totalSaved").textContent="₹"+total.toLocaleString("en-IN");
+$("numbersDone").textContent=used.length+" / 365";
 
-  const today=localDate();
-  const todayEntry=entries.find(x=>x.saved_on===today);
-  $("todayStatus").textContent=todayEntry
-    ? `Today's saving recorded: ₹${todayEntry.selected_number}. You can choose again tomorrow.`
-    : "Select one number below to record today's savings.";
+const percent=(used.length/365)*100;
+$("progressBar").style.width=percent+"%";
+$("progressText").textContent=percent.toFixed(1)+"% of your 365 numbers completed.";
 
-  const grid=$("numberGrid");
-  grid.innerHTML="";
-  for(let n=1;n<=365;n++){
-    const b=document.createElement("button");
-    b.className="num"+(used.includes(n)?" used":"");
-    b.textContent="₹"+n;
-    b.disabled=used.includes(n)||!!todayEntry;
-    b.onclick=()=>saveNumber(n);
-    grid.appendChild(b);
-  }
+const select=$("bankSelect");
+select.innerHTML='<option value="">No account selected</option>';
 
-  const history=$("history");
-  history.innerHTML="";
-  if(!entries.length){history.innerHTML='<p class="small">No savings recorded yet. Choose your first number!</p>';}
-  entries.forEach(e=>{
-    const account=accounts.find(a=>a.id===e.bank_account_id);
-    const div=document.createElement("div");
-    div.className="entry";
-    const left=document.createElement("span");
-    left.textContent=new Date(e.saved_on+"T00:00:00").toLocaleDateString("en-IN");
-    const right=document.createElement("strong");
-    right.className="gold";
-    right.textContent="₹"+e.selected_number+(account?" • "+account.label:"");
-    div.append(left,right);history.appendChild(div);
-  });
+accounts.forEach(a=>{
+const op=document.createElement("option");
+op.value=a.id;
+op.textContent=a.label;
+select.appendChild(op);
+});
+
+const today=localDate();
+const todayEntry=entries.find(x=>x.saved_on===today);
+
+$("todayStatus").textContent=todayEntry
+? `Today's saving recorded: ₹${todayEntry.selected_number}. You can choose again tomorrow.`
+: "Select one number below to record today's savings.";
+
+const grid=$("numberGrid");
+grid.innerHTML="";
+
+for(let n=1;n<=365;n++){
+const b=document.createElement("button");
+b.className="num"+(used.includes(n)?" used":"");
+b.textContent="₹"+n;
+b.disabled=used.includes(n)||!!todayEntry;
+b.onclick=()=>saveNumber(n);
+grid.appendChild(b);
+}
+
+const history=$("history");
+history.innerHTML="";
+
+if(!entries.length){
+history.innerHTML='<p class="small">No savings recorded yet. Choose your first number!</p>';
+}
+
+entries.forEach(e=>{
+const account=accounts.find(a=>a.id===e.bank_account_id);
+const div=document.createElement("div");
+div.className="entry";
+
+const left=document.createElement("span");
+left.textContent=new Date(e.saved_on+"T00:00:00").toLocaleDateString("en-IN");
+
+const right=document.createElement("strong");
+right.className="gold";
+right.textContent="₹"+e.selected_number+(account?" • "+account.label:"");
+
+div.append(left,right);
+history.appendChild(div);
+});
 }
 
 async function saveNumber(number){
-  if(!currentUser)return;
-  if(entries.some(e=>e.saved_on===localDate())){
-    trackerMessage("You have already saved a number today.");return;
-  }
-  if(!confirm("Record ₹"+number+" as today's savings? Save this amount in your own bank account first."))return;
-  trackerMessage("Saving your entry...");
-  const {error}=await db.from("savings_entries").insert({
-    user_id:currentUser.id,
-    selected_number:number,
-    saved_on:localDate(),
-    bank_account_id:$("bankSelect").value||null
-  });
-  if(error){
-    trackerMessage(error.code==="23505"
-      ?"This number or today's entry has already been used."
-      :"Could not save: "+error.message);
-    return;
-  }
-  await loadData();
-  trackerMessage("Your ₹"+number+" entry has been saved!");
+if(!currentUser)return;
+
+if(entries.some(e=>e.saved_on===localDate())){
+trackerMessage("You have already saved a number today.");
+return;
+}
+
+if(!confirm("Record ₹"+number+" as today's savings? Save this amount in your own bank account first."))return;
+
+trackerMessage("Saving your entry...");
+
+const {error}=await db.from("savings_entries").insert({
+user_id:currentUser.id,
+selected_number:number,
+saved_on:localDate(),
+bank_account_id:$("bankSelect").value||null
+});
+
+if(error){
+trackerMessage(error.code==="23505"
+?"This number or today's entry has already been used."
+:"Could not save: "+error.message);
+return;
+}
+
+await loadData();
+trackerMessage("Your ₹"+number+" entry has been saved!");
 }
 
 $("addBank").onclick=async()=>{
-  const label=$("bankName").value.trim();
-  if(!label){trackerMessage("Enter an account label first.");return;}
-  const {error}=await db.from("bank_accounts").insert({
-    user_id:currentUser.id,label
-  });
-  if(error){trackerMessage("Could not add account: "+error.message);return;}
-  $("bankName").value="";
-  await loadData();
-  trackerMessage("Bank account label added.");
+const label=$("bankName").value.trim();
+
+if(!label){
+trackerMessage("Enter an account label first.");
+return;
+}
+
+const {error}=await db.from("bank_accounts").insert({
+user_id:currentUser.id,
+label
+});
+
+if(error){
+trackerMessage("Could not add account: "+error.message);
+return;
+}
+
+$("bankName").value="";
+await loadData();
+trackerMessage("Bank account label added.");
 };
+
 function renderBankList(){
-  const bankList = $("bankList");
-  bankList.innerHTML = "";
+const bankList=$("bankList");
+bankList.innerHTML="";
 
-  accounts.forEach(account => {
-    const item = document.createElement("div");
-    item.className = "entry";
+accounts.forEach(account=>{
+const item=document.createElement("div");
+item.className="entry";
 
-    const name = document.createElement("span");
-    name.textContent = account.label;
+const name=document.createElement("span");
+name.textContent=account.label;
 
-    const actions = document.createElement("span");
+const actions=document.createElement("span");
 
-    const edit = document.createElement("button");
-    edit.textContent = "Edit";
-    edit.className = "secondary";
-    edit.style.padding = "7px";
-    edit.style.marginRight = "5px";
+const edit=document.createElement("button");
+edit.textContent="Edit";
+edit.className="secondary";
+edit.style.padding="7px";
+edit.style.marginRight="5px";
 
-    edit.onclick = async () => {
-      const newName = prompt("Enter corrected account name:", account.label);
-      if (newName === null) return;
-      if (!newName.trim()) {
-        trackerMessage("Account name cannot be empty.");
-        return;
-      }
+edit.onclick=async()=>{
+const newName=prompt("Enter corrected account name:",account.label);
 
-      const { error } = await db.from("bank_accounts")
-        .update({ label: newName.trim() })
-        .eq("id", account.id)
-        .eq("user_id", currentUser.id);
+if(newName===null)return;
 
-      if (error) {
-        trackerMessage("Could not edit: " + error.message);
-        return;
-      }
-
-      await loadData();
-      trackerMessage("Account name updated successfully.");
-    };
-
-    const del = document.createElement("button");
-    del.textContent = "Delete";
-    del.className = "secondary";
-    del.style.padding = "7px";
-
-    del.onclick = async () => {
-      if (!confirm("Delete this bank account label?")) return;
-
-      const { error } = await db.from("bank_accounts")
-        .delete()
-        .eq("id", account.id)
-        .eq("user_id", currentUser.id);
-
-      if (error) {
-        trackerMessage("This account is linked to savings entries. Edit its name instead.");
-        return;
-      }
-
-      await loadData();
-      trackerMessage("Account deleted successfully.");
-    };
-
-    actions.append(edit, del);
-    item.append(name, actions);
-    bankList.appendChild(item);
-  });
-}
-const {data:{session}}=await db.auth.getSession();
-  
-
-async function checkSave365Admin(){
-  if(!currentUser) return;
-
-  const {data:admin,error:adminError}=await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id",currentUser.id)
-    .maybeSingle();
-
-  if(adminError || !admin) return;
-
-  const {data,error}=await db.rpc(
-    "save365_admin_payment_overview"
-  );
-
-  let panel=$("save365AdminPanel");
-
-  if(!panel){
-    panel=document.createElement("div");
-    panel.id="save365AdminPanel";
-    panel.className="card";
-    $("dashboard").appendChild(panel);
-  }
-
-  if(error){
-    panel.innerHTML="<h2 class='gold'>SAVE365 ADMIN</h2><p>Could not load report: "+error.message+"</p>";
-    return;
-  }
-
-  panel.innerHTML=`
-    <h2 class="gold">SAVE365 ADMIN DASHBOARD</h2>
-    <div class="stats">
-      <div class="stat">
-        <strong id="adminTotalUsers">0</strong>
-        <small>Total Customers</small>
-      </div>
-      <div class="stat">
-        <strong id="adminPaidUsers">0</strong>
-        <small>Paid Customers</small>
-      </div>
-      <div class="stat">
-        <strong id="adminPendingUsers">0</strong>
-        <small>Pending / Unpaid</small>
-      </div>
-      <div class="stat">
-        <strong id="adminRevenue">₹0</strong>
-        <small>Total Paid Amount</small>
-      </div>
-    </div>
-    <h3 style="margin-top:22px">Customer List</h3>
-    <div id="adminCustomerList"></div>
-    <p class="small">Test Mode payments are simulated, not actual money received.</p>
-  `;
-
-  $("adminTotalUsers").textContent=data.total_users||0;
-  $("adminPaidUsers").textContent=data.paid_customers||0;
-  $("adminPendingUsers").textContent=data.pending_customers||0;
-
-  $("adminRevenue").textContent=
-    "₹"+((data.total_revenue_paise||0)/100).toLocaleString("en-IN");
-
-  const list=$("adminCustomerList");
-
-  (data.users||[]).forEach(user=>{
-    const item=document.createElement("div");
-    item.className="entry";
-    item.style.display="block";
-
-    const email=document.createElement("div");
-    email.textContent=user.email||"No email";
-    email.style.fontWeight="bold";
-
-    const details=document.createElement("div");
-    details.className="small";
-
-    const date=user.created_at
-      ? new Date(user.created_at).toLocaleDateString("en-IN")
-      : "Date unavailable";
-
-    const amount=(user.paid_amount_paise||0)/100;
-
-    details.textContent=
-      "Joined: "+date+
-      " | Status: "+user.payment_status+
-      " | Paid: ₹"+amount.toLocaleString("en-IN");
-
-    item.append(email,details);
-    list.appendChild(item);
-  });
-
-  if(!data.users || data.users.length===0){
-    list.textContent="No customers registered yet.";
-  }
+if(!newName.trim()){
+trackerMessage("Account name cannot be empty.");
+return;
 }
 
+const {error}=await db.from("bank_accounts")
+.update({label:newName.trim()})
+.eq("id",account.id)
+.eq("user_id",currentUser.id);
 
-if(session){currentUser=session.user;await showDashboard();}
-</script>
-  
-<footer style="background:#160d2b;color:#fff;padding:25px 12px;text-align:center;margin-top:35px;border-top:1px solid #e8bd63;">
-  <h3 style="color:#e8bd63;">SAVE365</h3>
-  <p style="line-height:2;">
-    <a href="/about.html" style="color:#e8bd63;">About Us</a> |
-    <a href="/contact.html" style="color:#e8bd63;">Contact Us</a> |
-    <a href="/pricing.html" style="color:#e8bd63;">Pricing</a>
-  </p>
-  <p style="line-height:2;">
-    <a href="/privacy.html" style="color:#e8bd63;">Privacy Policy</a> |
-    <a href="/terms.html" style="color:#e8bd63;">Terms & Conditions</a>
-  </p>
-  <p>
-    <a href="/refund.html" style="color:#e8bd63;">Refund & Cancellation Policy</a>
-  </p>
-  <p>© 2026 SAVE365. All rights reserved.</p>
-</footer>
-  
+if(error){
+trackerMessage("Could not edit: "+error.message);
+return;
+}
 
-  
-</body>
-</html>
-<section id="resetPasswordScreen" class="hidden">
-  <div class="card" style="text-align:center;margin-top:40px">
-    <div class="logo">✦ SAVE365</div>
-    <h2 class="gold">Create New Password</h2>
-    <p>Enter your new password below.</p>
+await loadData();
+trackerMessage("Account name updated successfully.");
+};
 
-    <input id="newPassword" type="password" placeholder="New password (minimum 6 characters)">
-    <input id="confirmPassword" type="password" placeholder="Confirm new password">
+const del=document.createElement("button");
+del.textContent="Delete";
+del.className="secondary";
+del.style.padding="7px";
 
-    <button class="btn" id="updatePassword">UPDATE PASSWORD</button>
-    <div id="resetMessage"></div>
-  </div>
-</section>
-</body>
-</html>
+del.onclick=async()=>{
+if(!confirm("Delete this bank account label?"))return;
+
+const {error}=await db.from("bank_accounts")
+.delete()
+.eq("id",account.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+trackerMessage("This account is linked to savings entries. Edit its name instead.");
+return;
+}
+
+await loadData();
+trackerMessage("Account deleted successfully.");
+};
+
+actions.append(edit,del)
