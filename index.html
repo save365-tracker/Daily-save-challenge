@@ -151,6 +151,106 @@ let accounts = [];
 
 function message(text){ $("message").textContent=text; }
 function trackerMessage(text){ $("trackerMessage").textContent=text; }
+ 
+async function loadRazorpay(){
+  if(window.Razorpay) return true;
+
+  return new Promise((resolve)=>{
+    const script=document.createElement("script");
+    script.src="https://checkout.razorpay.com/v1/checkout.js";
+    script.onload=()=>resolve(true);
+    script.onerror=()=>resolve(false);
+    document.head.appendChild(script);
+  });
+}
+
+$("payNow").onclick=async()=>{
+  const button=$("payNow");
+  const paymentMessage=$("paymentMessage");
+
+  button.disabled=true;
+  button.textContent="PLEASE WAIT...";
+  paymentMessage.textContent="Creating secure payment...";
+
+  try{
+    const loaded=await loadRazorpay();
+    if(!loaded) throw new Error("Could not load Razorpay Checkout.");
+
+    const {data:order,error:orderError}=await db.functions.invoke(
+      "create-payment-order",
+      {body:{}}
+    );
+
+    if(orderError) throw orderError;
+    if(!order || !order.order_id) {
+      throw new Error(order?.error||"Could not create payment order.");
+    }
+
+    const options={
+      key:order.key_id,
+      amount:order.amount,
+      currency:order.currency,
+      name:"SAVE365",
+      description:"One-time 365-day challenge access",
+      order_id:order.order_id,
+      prefill:{
+        email:currentUser?.email||""
+      },
+      theme:{
+        color:"#e8bd63"
+      },
+      handler:async function(response){
+        paymentMessage.textContent="Verifying your payment...";
+
+        const {data:verified,error:verifyError}=await db.functions.invoke(
+          "verify-payment",
+          {
+            body:{
+              razorpay_order_id:response.razorpay_order_id,
+              razorpay_payment_id:response.razorpay_payment_id,
+              razorpay_signature:response.razorpay_signature
+            }
+          }
+        );
+
+        if(verifyError || !verified?.success){
+          paymentMessage.textContent=
+            verifyError?.message||verified?.error||"Payment verification failed. Please contact support.";
+          button.disabled=false;
+          button.textContent="PAY ₹9 NOW";
+          return;
+        }
+
+        paymentMessage.textContent="Payment successful! Opening your challenge...";
+        await showDashboard();
+      },
+      modal:{
+        ondismiss:function(){
+          paymentMessage.textContent="Payment cancelled. You can try again.";
+          button.disabled=false;
+          button.textContent="PAY ₹9 NOW";
+        }
+      }
+    };
+
+    const checkout=new window.Razorpay(options);
+
+    checkout.on("payment.failed",function(response){
+      paymentMessage.textContent=
+        response.error?.description||"Payment failed. Please try again.";
+      button.disabled=false;
+      button.textContent="PAY ₹9 NOW";
+    });
+
+    checkout.open();
+
+  }catch(error){
+    paymentMessage.textContent=error.message||"Something went wrong.";
+    button.disabled=false;
+    button.textContent="PAY ₹9 NOW";
+  }
+};
+  
 
 function localDate(){
   const d=new Date();
@@ -191,18 +291,57 @@ db.auth.onAuthStateChange((_event,session)=>{
   }
 });
 
+
 async function showDashboard(){
+  if(!currentUser) return;
+
   $("welcome").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
   $("userEmail").textContent=currentUser.email||"Your account";
 
-  let startDate = currentUser.user_metadata?.challenge_start_date;
+  // Check whether this user is an admin
+  const {data:admin,error:adminError}=await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(adminError){
+    trackerMessage("Could not check account access: "+adminError.message);
+    return;
+  }
+
+  // Normal users must have a successful ₹9 payment
+  if(!admin){
+    const {data:payment,error:paymentError}=await db
+      .from("payment_records")
+      .select("id")
+      .eq("user_id",currentUser.id)
+      .eq("status","paid")
+      .limit(1)
+      .maybeSingle();
+
+    if(paymentError){
+      trackerMessage("Could not check payment: "+paymentError.message);
+      return;
+    }
+
+    if(!payment){
+      $("paymentScreen").classList.remove("hidden");
+      return;
+    }
+  }
+
+  // Admin or paid user can access dashboard
+  $("paymentScreen").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  let startDate=currentUser.user_metadata?.challenge_start_date;
 
   if(!startDate){
-    startDate = localDate();
+    startDate=localDate();
 
-    const {data,error} = await db.auth.updateUser({
+    const {data,error}=await db.auth.updateUser({
       data:{
         ...currentUser.user_metadata,
         challenge_start_date:startDate
@@ -214,23 +353,24 @@ async function showDashboard(){
       return;
     }
 
-    currentUser = data.user;
+    currentUser=data.user;
   }
 
-  $("challengeStart").textContent =
+  $("challengeStart").textContent=
     new Date(startDate+"T00:00:00").toLocaleDateString("en-IN");
 
-  const today = localDate();
-  const day = Math.floor(
+  const today=localDate();
+  const day=Math.floor(
     (new Date(today+"T00:00:00")-new Date(startDate+"T00:00:00"))/86400000
   )+1;
 
-  $("challengeDay").textContent =
-    day > 365 ? "Completed" : `Day ${Math.max(1,day)} / 365`;
+  $("challengeDay").textContent=
+    day>365 ? "Completed" : `Day ${Math.max(1,day)} / 365`;
 
-    await loadData();
+  await loadData();
   await checkSave365Admin();
 }
+
 
 async function loadData(){
   trackerMessage("Loading your personal savings...");
