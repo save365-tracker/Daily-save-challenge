@@ -217,7 +217,8 @@ async function showDashboard(){
   $("challengeDay").textContent =
     day > 365 ? "Completed" : `Day ${Math.max(1,day)} / 365`;
 
-  await loadData();
+    await loadData();
+  await checkSave365Admin();
 }
 
 async function loadData(){
@@ -389,6 +390,35 @@ function renderBankList(){
   });
 }
 const {data:{session}}=await db.auth.getSession();
+  async function checkSave365Admin(){
+  if(!currentUser) return;
+
+  const {data,error}=await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error){
+    console.error("Admin check:",error.message);
+    return;
+  }
+
+  if(!data) return;
+
+  if($("save365AdminPanel")) return;
+
+  const panel=document.createElement("div");
+  panel.id="save365AdminPanel";
+  panel.className="card";
+  panel.innerHTML=`
+    <h2 class="gold">SAVE365 ADMIN</h2>
+    <p>Admin access verified successfully.</p>
+    <p>Welcome, Administrator!</p>
+  `;
+
+  $("dashboard").appendChild(panel);
+  }
 if(session){currentUser=session.user;await showDashboard();}
 </script>
   
@@ -409,46 +439,7 @@ if(session){currentUser=session.user;await showDashboard();}
   <p>© 2026 SAVE365. All rights reserved.</p>
 </footer>
   
-<script>
-async function checkSave365Admin() {
-  const { data: { user }, error: userError } =
-    await db.auth.getUser();
 
-  if (userError || !user) return;
-
-  const { data, error } = await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error || !data) return;
-
-  const dashboard = document.getElementById("dashboard");
-  if (!dashboard) return;
-
-  if (document.getElementById("save365AdminPanel")) return;
-
-  const panel = document.createElement("div");
-  panel.id = "save365AdminPanel";
-  panel.style.cssText =
-    "background:#25163d;border:2px solid #e8bd63;border-radius:15px;padding:20px;margin:20px 0;color:white;text-align:center;";
-
-  panel.innerHTML = `
-    <h2 style="color:#e8bd63;">SAVE365 ADMIN</h2>
-    <p>Admin access verified successfully.</p>
-    <p>Welcome, Administrator!</p>
-  `;
-
-  dashboard.appendChild(panel);
-}
-
-db.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    setTimeout(checkSave365Admin, 1000);
-  }
-});
-</script>
   
 </body>
 </html>
