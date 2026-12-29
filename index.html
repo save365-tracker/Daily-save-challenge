@@ -390,35 +390,65 @@ function renderBankList(){
   });
 }
 const {data:{session}}=await db.auth.getSession();
-  async function checkSave365Admin(){
+  
+async function checkSave365Admin(){
   if(!currentUser) return;
 
-  const {data,error}=await db
+  const {data:admin,error:adminError}=await db
     .from("admin_users")
     .select("user_id")
     .eq("user_id",currentUser.id)
     .maybeSingle();
 
+  if(adminError || !admin) return;
+
+  const {data,error}=await db.rpc("save365_admin_overview");
+
+  let panel=$("save365AdminPanel");
+
+  if(!panel){
+    panel=document.createElement("div");
+    panel.id="save365AdminPanel";
+    panel.className="card";
+    $("dashboard").appendChild(panel);
+  }
+
   if(error){
-    console.error("Admin check:",error.message);
+    panel.innerHTML="<h2 class='gold'>SAVE365 ADMIN</h2><p>Could not load users: "+error.message+"</p>";
     return;
   }
 
-  if(!data) return;
-
-  if($("save365AdminPanel")) return;
-
-  const panel=document.createElement("div");
-  panel.id="save365AdminPanel";
-  panel.className="card";
   panel.innerHTML=`
-    <h2 class="gold">SAVE365 ADMIN</h2>
-    <p>Admin access verified successfully.</p>
-    <p>Welcome, Administrator!</p>
+    <h2 class="gold">SAVE365 ADMIN DASHBOARD</h2>
+    <div class="stat">
+      <strong id="adminTotalUsers">0</strong>
+      <small>Total Registered Users</small>
+    </div>
+    <h3>Customer List</h3>
+    <div id="adminCustomerList"></div>
   `;
 
-  $("dashboard").appendChild(panel);
-  }
+  $("adminTotalUsers").textContent=data.total_users;
+
+  const list=$("adminCustomerList");
+
+  (data.users||[]).forEach(user=>{
+    const item=document.createElement("div");
+    item.className="entry";
+
+    const email=document.createElement("span");
+    email.textContent=user.email||"No email";
+
+    const date=document.createElement("small");
+    date.textContent=user.created_at
+      ? new Date(user.created_at).toLocaleDateString("en-IN")
+      : "";
+
+    item.append(email,date);
+    list.appendChild(item);
+  });
+}
+
 if(session){currentUser=session.user;await showDashboard();}
 </script>
   
