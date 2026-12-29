@@ -542,6 +542,7 @@ function renderBankList(){
 }
 const {data:{session}}=await db.auth.getSession();
   
+
 async function checkSave365Admin(){
   if(!currentUser) return;
 
@@ -553,7 +554,9 @@ async function checkSave365Admin(){
 
   if(adminError || !admin) return;
 
-  const {data,error}=await db.rpc("save365_admin_overview");
+  const {data,error}=await db.rpc(
+    "save365_admin_payment_overview"
+  );
 
   let panel=$("save365AdminPanel");
 
@@ -565,40 +568,76 @@ async function checkSave365Admin(){
   }
 
   if(error){
-    panel.innerHTML="<h2 class='gold'>SAVE365 ADMIN</h2><p>Could not load users: "+error.message+"</p>";
+    panel.innerHTML="<h2 class='gold'>SAVE365 ADMIN</h2><p>Could not load report: "+error.message+"</p>";
     return;
   }
 
   panel.innerHTML=`
     <h2 class="gold">SAVE365 ADMIN DASHBOARD</h2>
-    <div class="stat">
-      <strong id="adminTotalUsers">0</strong>
-      <small>Total Registered Users</small>
+    <div class="stats">
+      <div class="stat">
+        <strong id="adminTotalUsers">0</strong>
+        <small>Total Customers</small>
+      </div>
+      <div class="stat">
+        <strong id="adminPaidUsers">0</strong>
+        <small>Paid Customers</small>
+      </div>
+      <div class="stat">
+        <strong id="adminPendingUsers">0</strong>
+        <small>Pending / Unpaid</small>
+      </div>
+      <div class="stat">
+        <strong id="adminRevenue">₹0</strong>
+        <small>Total Paid Amount</small>
+      </div>
     </div>
-    <h3>Customer List</h3>
+    <h3 style="margin-top:22px">Customer List</h3>
     <div id="adminCustomerList"></div>
+    <p class="small">Test Mode payments are simulated, not actual money received.</p>
   `;
 
-  $("adminTotalUsers").textContent=data.total_users;
+  $("adminTotalUsers").textContent=data.total_users||0;
+  $("adminPaidUsers").textContent=data.paid_customers||0;
+  $("adminPendingUsers").textContent=data.pending_customers||0;
+
+  $("adminRevenue").textContent=
+    "₹"+((data.total_revenue_paise||0)/100).toLocaleString("en-IN");
 
   const list=$("adminCustomerList");
 
   (data.users||[]).forEach(user=>{
     const item=document.createElement("div");
     item.className="entry";
+    item.style.display="block";
 
-    const email=document.createElement("span");
+    const email=document.createElement("div");
     email.textContent=user.email||"No email";
+    email.style.fontWeight="bold";
 
-    const date=document.createElement("small");
-    date.textContent=user.created_at
+    const details=document.createElement("div");
+    details.className="small";
+
+    const date=user.created_at
       ? new Date(user.created_at).toLocaleDateString("en-IN")
-      : "";
+      : "Date unavailable";
 
-    item.append(email,date);
+    const amount=(user.paid_amount_paise||0)/100;
+
+    details.textContent=
+      "Joined: "+date+
+      " | Status: "+user.payment_status+
+      " | Paid: ₹"+amount.toLocaleString("en-IN");
+
+    item.append(email,details);
     list.appendChild(item);
   });
+
+  if(!data.users || data.users.length===0){
+    list.textContent="No customers registered yet.";
+  }
 }
+
 
 if(session){currentUser=session.user;await showDashboard();}
 </script>
